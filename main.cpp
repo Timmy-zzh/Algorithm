@@ -26,95 +26,69 @@
 using namespace std;
 
 /**
-【LeetCode】560. 和为 K 的子数组
-https://leetcode.cn/problems/subarray-sum-equals-k/description/
+【LeetCode】525. 连续数组
+https://leetcode.cn/problems/contiguous-array/description/
 
-给你一个整数数组 nums 和一个整数 k ，请你统计并返回 该数组中和为 k
-的子数组的个数 。 子数组是数组中元素的连续非空序列。
+给定一个二进制数组 nums , 找到含有相同数量的 0 和 1
+的最长连续子数组，并返回该子数组的长度。
 
 示例 1：
-输入：nums = [1,1,1], k = 2
+输入：nums = [0,1]
 输出：2
+说明：[0, 1] 是具有相同数量 0 和 1 的最长连续子数组。
 
 示例 2：
-输入：nums = [1,2,3], k = 3
+输入：nums = [0,1,0]
 输出：2
+说明：[0, 1] (或 [1, 0]) 是具有相同数量 0 和 1 的最长连续子数组。
+
+示例 3：
+输入：nums = [0,1,1,1,1,1,0,0,0]
+输出：6
+解释：[1,1,1,0,0,0] 是具有相同数量 0 和 1 的最长连续子数组。
 
 提示：
-1 <= nums.length <= 2 * 104
--1000 <= nums[i] <= 1000
--107 <= k <= 107
+1 <= nums.length <= 105
+nums[i] 不是 0 就是 1
  */
 
 /**
- * 不要双层for循环，使用map保存当前遍历的子数组的的和，使用map保存和作为key值，count为子数组和的个数
- * 默认只有一个和为0，count为1的map值，
- * 然后不断遍历子数组，累加遍历元素的和得到sum值，然后计算sum-k
- * 这个值是否在map中，存在的话，则目标count值增加1
- * - 疑问：
- *  - 没明白为何不是将sum值添加到map中后，再来计算sum-k的个数了？
- *  - 每次遍历，都要从map中寻找寻找sum-k值的个数
+ * 1、审题：输入一个数组，数组的元素值只有0或者1，现在要寻找一个子数组要求其中元素0和元素1的个数相同
+ * - 并返回最长子数组的长度
+ * 2、解题：
+ * 题目要求找到一个子数组，其中元素0和1的数量相同，可以转换一下题目目标，将元素0元素转换成数字-1，这样所求的子数组的和就是0，和上一个题目相同的问题了
+ * 因为要求目标子数组的最长长度，所以在遍历数组元素的时候使用变量sum保存遍历到的所有元素的累计和
+ * 并在该累加值出现的时候记录当前元素的位置，使用map来保存，并初始化sum=0的元素位置为-1，这样在计算子数组长度的时候可以直接使用当前的下标位置减去之前元素和的下标位置
+ * - 这样当遇到同样的sum值出现时，就可以相减得到满足条件的子数组的长度
  */
-int subarraySum(vector<int> &nums, int k) {
-  int res = 0;
+int findMaxLength(vector<int> &nums) {
+
   int sum = 0;
-  // std::map<int, int> sumCount(0, 1);
   std::map<int, int> sumCount;
-  sumCount[0] = 1;
+  sumCount[0] = -1;
+  int res = 0;
 
   for (int i = 0; i < nums.size(); i++) {
-    sum += nums[i];
+    sum += (nums[i] == 0 ? -1 : 1);
+    std::cout << "i=" << i << " ,sum=" << sum << std::endl;
 
-    // 每次遍历，都计算sum-k是否在map中是否存在，存在的话，则将该count值累加起来
-    if (sumCount.find(sum - k) != sumCount.end()) {
-      res += sumCount[sum - k];
-    }
-
-    // 再将sum值添加到map中去
-    int count = 0;
     if (sumCount.find(sum) != sumCount.end()) {
-      count = sumCount[sum];
-    }
-    sumCount[sum] = count + 1;
-  }
-  return res;
-}
-
-/**
- * 1、审题：输入一个数组和一个目标值，需要从数组中找出和等于目标值k的子数组个数
- * 2、解题：暴力解法
- * -
- * 双层for循环，遍历所有的子数组，并求子数组的和，等于目标值k，则子数组个数值增加1
- * 3、时间复杂度：n^2
- * 4、总结：
- * - 双层for循环，计算次数太多了，需要优化
- */
-int subarraySum1(vector<int> &nums, int k) {
-  int res = 0;
-  int size = nums.size();
-  int sum = 0;
-
-  for (int i = 0; i < size; i++) {
-    for (int j = i; j < size; j++) {
-      if (i == j) {
-        sum = nums[i];
-      } else {
-        sum += nums[j];
-      }
-
-      if (sum == k) {
-        res++;
-      }
+      int preI = sumCount[sum];
+      res = max(res, i - preI);
+      std::cout << "preI=" << preI << " ,res=" << res << std::endl;
+    } else {
+      sumCount[sum] = i;
     }
   }
+
   return res;
 }
 
 int main() {
   std::cout << "《剑指》" << std::endl;
-  vector<int> nums = {10, 5, 2, 6};
+  vector<int> nums = {0, 1, 1, 1, 1, 1, 0, 0, 0};
   int k = 100;
-  auto res = subarraySum(nums, k);
+  auto res = findMaxLength(nums);
   std::cout << "res:" << res << std::endl;
 
   // 遍历1维数组
