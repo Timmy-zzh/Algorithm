@@ -26,70 +26,165 @@
 using namespace std;
 
 /**
-【LeetCode】525. 连续数组
-https://leetcode.cn/problems/contiguous-array/description/
+【LeetCode】304. 二维区域和检索 - 矩阵不可变
+https://leetcode.cn/problems/range-sum-query-2d-immutable/description/
 
-给定一个二进制数组 nums , 找到含有相同数量的 0 和 1
-的最长连续子数组，并返回该子数组的长度。
+给定一个二维矩阵 matrix，以下类型的多个请求：
+计算其子矩形范围内元素的总和，该子矩阵的 左上角 为 (row1, col1) ，右下角 为
+(row2, col2) 。 实现 NumMatrix 类： NumMatrix(int[][] matrix) 给定整数矩阵
+matrix 进行初始化 int sumRegion(int row1, int col1, int row2, int col2) 返回
+左上角 (row1, col1)、右下角 (row2, col2) 所描述的子矩阵的元素 总和 。
 
 示例 1：
-输入：nums = [0,1]
-输出：2
-说明：[0, 1] 是具有相同数量 0 和 1 的最长连续子数组。
+输入:
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[3,0,1,4,2],[5,6,3,2,1],[1,2,0,1,5],[4,1,0,1,7],[1,0,3,0,5]]],[2,1,4,3],[1,1,2,2],[1,2,2,4]]
+输出:
+[null, 8, 11, 12]
 
-示例 2：
-输入：nums = [0,1,0]
-输出：2
-说明：[0, 1] (或 [1, 0]) 是具有相同数量 0 和 1 的最长连续子数组。
-
-示例 3：
-输入：nums = [0,1,1,1,1,1,0,0,0]
-输出：6
-解释：[1,1,1,0,0,0] 是具有相同数量 0 和 1 的最长连续子数组。
+解释:
+NumMatrix numMatrix = new
+NumMatrix([[3,0,1,4,2],[5,6,3,2,1],[1,2,0,1,5],[4,1,0,1,7],[1,0,3,0,5]]);
+numMatrix.sumRegion(2, 1, 4, 3); // return 8 (红色矩形框的元素总和)
+numMatrix.sumRegion(1, 1, 2, 2); // return 11 (绿色矩形框的元素总和)
+numMatrix.sumRegion(1, 2, 2, 4); // return 12 (蓝色矩形框的元素总和)
 
 提示：
-1 <= nums.length <= 105
-nums[i] 不是 0 就是 1
+m == matrix.length
+n == matrix[i].length
+1 <= m, n <= 200
+-105 <= matrix[i][j] <= 105
+0 <= row1 <= row2 < m
+0 <= col1 <= col2 < n
+最多调用 104 次 sumRegion 方法
  */
 
 /**
- * 1、审题：输入一个数组，数组的元素值只有0或者1，现在要寻找一个子数组要求其中元素0和元素1的个数相同
- * - 并返回最长子数组的长度
- * 2、解题：
- * 题目要求找到一个子数组，其中元素0和1的数量相同，可以转换一下题目目标，将元素0元素转换成数字-1，这样所求的子数组的和就是0，和上一个题目相同的问题了
- * 因为要求目标子数组的最长长度，所以在遍历数组元素的时候使用变量sum保存遍历到的所有元素的累计和
- * 并在该累加值出现的时候记录当前元素的位置，使用map来保存，并初始化sum=0的元素位置为-1，这样在计算子数组长度的时候可以直接使用当前的下标位置减去之前元素和的下标位置
- * - 这样当遇到同样的sum值出现时，就可以相减得到满足条件的子数组的长度
+ * 解法二：采用矩阵叠加处理方案来实现，使用一个二维数组
+ * sumMatrix[i][j]保存矩阵[0,0]到[i,j]矩阵范围的元素累加和 则
+ * sumMatrix[i][j]的累加和可以拆解为： sumMatrix[i][j] = sumMatrix[i-1][j] +
+ * sumMatrix[i][j-1] - sumMatrix[i-1][j-1] + matrix[i][j]
  */
-int findMaxLength(vector<int> &nums) {
+class NumMatrix {
+private:
+  vector<vector<int>> sumMatrix;
 
-  int sum = 0;
-  std::map<int, int> sumCount;
-  sumCount[0] = -1;
-  int res = 0;
+public:
+  NumMatrix(vector<vector<int>> &matrix) {
 
-  for (int i = 0; i < nums.size(); i++) {
-    sum += (nums[i] == 0 ? -1 : 1);
-    std::cout << "i=" << i << " ,sum=" << sum << std::endl;
-
-    if (sumCount.find(sum) != sumCount.end()) {
-      int preI = sumCount[sum];
-      res = max(res, i - preI);
-      std::cout << "preI=" << preI << " ,res=" << res << std::endl;
-    } else {
-      sumCount[sum] = i;
+    for (vector<int> ele : matrix) {
+      for (auto element : ele) {
+        std::cout << element << ",";
+      }
+      std::cout << std::endl;
     }
+    std::cout << std::endl;
+
+    int row = matrix.size();    // 行
+    int col = matrix[0].size(); // 列
+    sumMatrix = vector<vector<int>>(row + 1, vector<int>(col + 1, 0));
+    // sumMatrix = matrix;
+
+    for (vector<int> ele : sumMatrix) {
+      for (auto element : ele) {
+        std::cout << element << ",";
+      }
+      std::cout << std::endl;
+    }
+    std::cout << std::endl;
+
+    // 先处理第一行和第一列的累加和结果值
+    // 第一行
+    // for (int j = 0; j < col; j++) {
+    //   sumMatrix[1][j + 1] = sumMatrix[1][j] + matrix[1][j];
+    // }
+
+    // // 第一列
+    // for (int i = 0; i < row; i++) {
+    //   sumMatrix[i + 1][1] = sumMatrix[i][1] + matrix[i][1];
+    // }
+
+    // 后面的数据
+    for (int i = 0; i < row; i++) {
+      for (int j = 0; j < col; j++) {
+        int rowR = i + 1;
+        int colR = j + 1;
+        sumMatrix[rowR][colR] = sumMatrix[rowR - 1][colR] +
+                                sumMatrix[rowR][colR - 1] -
+                                sumMatrix[rowR - 1][colR - 1] + matrix[i][j];
+      }
+    }
+
+    for (vector<int> ele : sumMatrix) {
+      for (auto element : ele) {
+        std::cout << element << ",";
+      }
+      std::cout << std::endl;
+    }
+    std::cout << std::endl;
   }
 
-  return res;
-}
+  /**
+   * 解法二：矩阵范围的值，等于  sumMatrix[row2][col2] - 另外三个区域的麦积
+   * 另外三个区域的麦积 = sumMatrix[row2][col1] + sumMatrix[row1][col2] -
+   * sumMatrix[row1][col1]
+   */
+  int sumRegion(int row1, int col1, int row2, int col2) {
+    int row1R = row1 + 1;
+    int col1R = col1 + 1;
+    int row2R = row2 + 1;
+    int col2R = col2 + 1;
+
+    return sumMatrix[row2R][col2R] - sumMatrix[row2R][col1R - 1] -
+           sumMatrix[row1R - 1][col2R] + sumMatrix[row1R - 1][col1R - 1];
+  }
+};
+
+// class NumMatrix {
+// private:
+//   vector<vector<int>> inMatrix;
+
+// public:
+//   NumMatrix(vector<vector<int>> &matrix) { inMatrix = matrix; }
+
+//   /**
+//    * 解法一，找到需要的区间范围，然后计算这个矩阵的累加和
+//    * 使用双层for循环
+//    */
+//   int sumRegion(int row1, int col1, int row2, int col2) {
+//     int sum = 0;
+//     for (int i = row1; i <= row2; i++) {
+//       for (int j = col1; j <= col2; j++) {
+//         sum += inMatrix[i][j];
+//       }
+//     }
+
+//     return sum;
+//   }
+// };
 
 int main() {
   std::cout << "《剑指》" << std::endl;
-  vector<int> nums = {0, 1, 1, 1, 1, 1, 0, 0, 0};
+  vector<int> nums = {1, 7, 3, 6, 5, 6};
   int k = 100;
-  auto res = findMaxLength(nums);
-  std::cout << "res:" << res << std::endl;
+
+  // [[[[3,0,1,4,2],[5,6,3,2,1],[1,2,0,1,5],[4,1,0,1,7],[1,0,3,0,5]]],[2,1,4,3],[1,1,2,2],[1,2,2,4]]
+
+  vector<vector<int>> matrix = {{3, 0, 1, 4, 2},
+                                {5, 6, 3, 2, 1},
+                                {1, 2, 0, 1, 5},
+                                {4, 1, 0, 1, 7},
+                                {1, 0, 3, 0, 5}};
+  NumMatrix numMatrix(matrix);
+
+  int res = numMatrix.sumRegion(2, 1, 4, 3);
+  std::cout << "(2,1,4,3) res:" << res << std::endl;
+
+  res = numMatrix.sumRegion(1, 1, 2, 2);
+  std::cout << "(1,1,2,2) res:" << res << std::endl;
+
+  // auto res = pivotIndex(nums);
+  // std::cout << "res:" << res << std::endl;
 
   // 遍历1维数组
   // for (auto ele : res)
