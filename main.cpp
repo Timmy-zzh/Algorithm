@@ -18,8 +18,7 @@
  * - 一定不要留下疑问而继续,一定要要把问题彻底搞清楚。
  * - 想不明白的就画图辅助理解
  * - 技术精进：算法为长远； AI是科技最强生产力
- * -
- * 每天花在技术提升上的时间至少2小时,1小时用于算法实现,1小时用于AI,一个长久的积累,一个短期的提升。
+ * - 每天花在技术提升上的时间至少2小时,1小时用于算法实现,1小时用于AI,一个长久的积累,一个短期的提升。
  * - 不可复制粘贴,每一行代码都要自己实现,每一次代码实现都是一次锻炼机会
  * - 学以致用，才会发生改变，更何况不学
  */
@@ -78,11 +77,9 @@ for (int i = 0; i < k; i++) {
  * 假设数组中存在k个不等于val的元素，则最后需要保证nums中前面的k个元素都不等于val值，数组中后面的元素可以不管
  * 2、解题：
  * 1）暴力解法：使用一个临时数组temp保存所有不等于val的数组，
- * -
- * 遍历原始数组nums，遇到不等于val值的元素，则添加到临时数组temp中，遍历完后将临时数组中的元素复制给原始数组nums即可
+ * - 遍历原始数组nums，遇到不等于val值的元素，则添加到临时数组temp中，遍历完后将临时数组中的元素复制给原始数组nums即可
  * 2）双指针替换法：
- * -
- * 遍历数组-fori，使用一个标记为pos记录等于val的位置（默认pos=-1），当遇到等于val值的元素时，进行首次赋值i
+ * -遍历数组-fori，使用一个标记为pos记录等于val的位置（默认pos=-1），当遇到等于val值的元素时，进行首次赋值i
  * - 当遇到不等于val值的元素时，判断pos值的大小，如果等于-1则不处理，
  * - 如果不等于-1，则当前遍历位置的元素需要和pos位置的val值元素进行交换处理
  * - 交换完后，pos需要往后继续寻找下一个等于val的元素位置并赋值
@@ -94,7 +91,7 @@ void mySwap(vector<int> &nums, int i, int pos) {
   nums[pos] = temp;
 }
 
-int removeElement(vector<int> &nums, int val) {
+int removeElement1(vector<int> &nums, int val) {
 
   int pos = -1;
   int res = 0;
@@ -114,12 +111,28 @@ int removeElement(vector<int> &nums, int val) {
         }
       }
 
-    } else if (pos == -1) {
+    } else if (pos == -1) { // 第一次遇到等于val的需要移除的元素，保存下他的下标位置
       pos = i;
     }
   }
 
   return res;
+}
+
+/**
+ * 解法2： 直接在原始数组上进行元素的移动
+ * - 定义一个变量k，在遍历nums数组时，当遇到不等于val值的元素时，则将该值赋予当前k位置的去，并且k++，
+ * - 也就不用管k的移动位置了
+ */
+int removeElement(vector<int> &nums, int val) {
+  int k = 0;
+  for (int i = 0; i < nums.size(); i++) {
+    if (nums[i] != val) {
+      nums[k++] = nums[i];
+    }
+  }
+
+  return k;
 }
 
 int main() {
